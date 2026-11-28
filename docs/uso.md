@@ -42,14 +42,14 @@ Las coordenadas se mandan desde una computadora conectada a la red Wi-Fi de la J
 2. Conecta tu computadora a su Wi-Fi:
     - **Red:** `Tractor-Jetson`
     - **Contraseña:** la tiene el equipo.
-3. Abre una terminal en la Jetson.
+3. Conecta un monitor y un teclado a la Jetson y abre una terminal.
 4. Arranca el servidor del mapa:
     ```bash
     cd ~/mapa_tractor
     source .venv/bin/activate
     python servidor.py
     ```
-5. Abre el mapa en el navegador de tu computadora y envía los puntos de la ruta.
+5. Abre el mapa en el navegador de tu computadora, en **<http://10.42.0.1:5000>**, y envía los puntos de la ruta.
 
 ## Operación
 
