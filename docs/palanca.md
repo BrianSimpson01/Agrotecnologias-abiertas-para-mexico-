@@ -11,6 +11,12 @@ La palanca se acciona con un **mecanismo articulado** que respeta el recorrido d
 - **Driver:** TB6600 (hasta 4 A), el más pequeño del tablero, alimentado a 24 V desde el [tablero](tablero.md)
 - **Retroalimentación:** línea DATA del mecanismo a su Pico
 
+
+<figure markdown="span">
+  ![Subsistema de la palanca de cambios: husillo sobre perfil de aluminio montado en el guardabarros.](recursos/fotos/palanca.jpg)
+  <figcaption>Subsistema de la palanca de cambios: husillo sobre perfil de aluminio montado en el guardabarros.</figcaption>
+</figure>
+
 ---
 
 ## Funcionamiento
@@ -41,11 +47,9 @@ La palanca se mueve entre tres posiciones:
 
 ### Fuerza requerida
 
-Mover la palanca requiere **7 kgf**:
-
-| Paso | Cálculo | Resultado |
-|---|---|---|
-| Fuerza | 7 kgf × 9.81 | **68.67 N** |
+| Actuador | Torque | Fuerza requerida | Empuje disponible | Factor de seguridad | Resultado |
+|---|---|---|---|---|---|
+| NEMA 17 (US-17HS4401) | 0.45 N·m | 19.62 N (2 kgf) | 636.1 N (64.8 kgf) | 32.42 | Validado |
 
 ### Velocidades medidas
 
@@ -62,7 +66,7 @@ Las velocidades del tractor se cronometraron en un tramo de 50 m:
 
 | Componente | Modelo | Función |
 |---|---|---|
-| Motor | NEMA 17 (cara de 42 mm), a pasos | Mueve el mecanismo articulado de la palanca |
+| Motor | NEMA 17 US-17HS4401 (cara de 42 mm), a pasos, 0.45 N·m | Mueve el mecanismo articulado de la palanca |
 | Driver | TB6600 (hasta 4 A) | Amplificador entre el micro y el motor. Señales: Step, Direction, Enable |
 | Encoder | AS5600 (efecto Hall, 12 bits) | Mide la orientación de un imán pegado al eje: 0–4095 por vuelta, 0.088° por cuenta |
 | Lector del encoder | ATtiny412 | Lee el AS5600 por I2C y lo envía a la Pico |
@@ -111,6 +115,3 @@ La palanca lleva su propia **PCB de actuador**, el mismo diseño que usan el vol
 // Firmware de la Pico 3 (palanca y acelerador)
 ```
 
-## Fotos
-
-<!-- docs/recursos/ -->

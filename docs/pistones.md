@@ -11,6 +11,21 @@ Tres actuadores lineales empujan los pedales del tractor: **freno, embrague y ac
     - **Pico 3:** acelerador (comparte la Pico con la [palanca](palanca.md))
 - **Drivers:** 3 × DM860H (el mismo modelo que el volante), uno por pistón, alimentados a 24 V desde el [tablero](tablero.md)
 
+
+<div class="grid" markdown>
+
+<figure markdown="span">
+  ![Pistón montado sobre el pedal.](recursos/fotos/pistones_pedal.jpg)
+  <figcaption>Pistón montado sobre el pedal.</figcaption>
+</figure>
+
+<figure markdown="span">
+  ![Modelo CAD del mecanismo de empuje.](recursos/fotos/pistones_render.jpg)
+  <figcaption>Modelo CAD del mecanismo de empuje.</figcaption>
+</figure>
+
+</div>
+
 ---
 
 ## Empuje por husillo
@@ -19,12 +34,12 @@ Un torque pequeño produce un empuje grande, a cambio de avanzar despacio. La fu
 
 **F = 2π · τ · η ÷ p**
 
-| Símbolo | Significado | Valor |
-|---|---|---|
-| τ | Torque del motor (NEMA 23) | 3 N·m |
-| p | Paso: avance de la tuerca por vuelta | 4 mm |
-| η | Eficiencia | 0.9 |
-| **F** | **Empuje disponible** | **4,241.2 N (≈ 432.3 kgf)** |
+| Símbolo | Significado | Freno y embrague | Acelerador |
+|---|---|---|---|
+| τ | Torque del motor | 2.80 N·m (NEMA 23) | 0.45 N·m (NEMA 17) |
+| p | Paso: avance de la tuerca por vuelta | 4 mm | 4 mm |
+| η | Eficiencia | 0.9 | 0.9 |
+| **F** | **Empuje disponible** | **3,958.4 N (403.6 kgf)** | **636.1 N (64.8 kgf)** |
 
 Entre más fino el paso, más fuerza y menos velocidad.
 
@@ -32,16 +47,13 @@ Entre más fino el paso, más fuerza y menos velocidad.
 
 ## Factor de seguridad
 
-| Pedal | Fuerza requerida | Factor de seguridad |
-|---|---|---|
-| Freno | 600 N | 7.07 |
-| Embrague | 600 N | 7.07 |
-| Acelerador | 120 N | 35.34 |
+| Pedal | Actuador | Fuerza requerida | Empuje disponible | Factor de seguridad | Resultado |
+|---|---|---|---|---|---|
+| Freno y embrague | NEMA 23 (OK57H18112A) | 300 N | 3,958.4 N | 13.2 | Validado |
+| Acelerador | NEMA 17 (US-17HS4401) | 29.43 N | 636.1 N | 21.6 | Validado |
 
 Factor de seguridad = fuerza disponible ÷ fuerza requerida.
 
-!!! warning "Estimado, no medido"
-    Los 600 N son una estimación basada en pruebas de operación de maquinaria agrícola, no una medición propia (a diferencia del volante). El acelerador se tomó como el 20 % de ese valor. Con un factor de 7.07, el diseño aguanta aunque la fuerza real sea varias veces mayor.
 
 ---
 
@@ -49,7 +61,8 @@ Factor de seguridad = fuerza disponible ÷ fuerza requerida.
 
 | Componente | Modelo | Función |
 |---|---|---|
-| Motor (x3) | NEMA 23 (cara de 57 mm), a pasos, 3 N·m | Gira en incrementos fijos: contar pulsos es contar ángulo |
+| Motor (freno y embrague) | NEMA 23 OK57H18112A, 2.80 N·m | Gira en incrementos fijos: contar pulsos es contar ángulo |
+| Motor (acelerador) | NEMA 17 US-17HS4401, 0.45 N·m | Gira en incrementos fijos: contar pulsos es contar ángulo |
 | Husillo (x3) | Paso 4 mm, η = 0.9 | Convierte el giro del motor en empuje lineal sobre el pedal |
 | Driver (x3) | DM860H | Amplificador entre el micro y el motor. Señales: Step, Direction, Enable |
 | Encoder (x3) | AS5600 (efecto Hall, 12 bits) | Mide la orientación de un imán pegado al eje: 0–4095 por vuelta, 0.088° por cuenta |
@@ -117,6 +130,3 @@ Cada pistón lleva su propia **PCB de actuador**, la misma placa que usan el vol
 // El acelerador va en el firmware de la Pico 3, junto con la palanca
 ```
 
-## Fotos
-
-<!-- docs/recursos/ -->

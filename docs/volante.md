@@ -6,6 +6,12 @@ icon: material/steering
 
 El subsistema de dirección gira el volante con un **motor a pasos NEMA 23** acoplado por una **reducción 3:1**, y mide su posición real con un **encoder magnético absoluto AS5600**. No necesita interruptores de límite: encuentra sus topes solo al encender.
 
+
+<figure markdown="span">
+  ![Subsistema del volante: motor con reducción de engranes 20:60 montado en la columna de dirección.](recursos/fotos/volante.jpg)
+  <figcaption>Subsistema del volante: motor con reducción de engranes 20:60 montado en la columna de dirección.</figcaption>
+</figure>
+
 ---
 
 ## Torque requerido
@@ -153,6 +159,3 @@ El volante lleva su propia **PCB de actuador**, el mismo diseño que usan la pal
 // Firmware de la Pico 1 (volante)
 ```
 
-## Fotos
-
-<!-- docs/recursos/ -->

@@ -8,6 +8,12 @@ El tablero es el **gabinete que concentra la electrónica del kit** (no es el ta
 
 El gabinete es una estructura de perfil de aluminio con placa de montaje perforada. Contiene la etapa de potencia, tres microcontroladores y cinco drivers de motor.
 
+
+<figure markdown="span">
+  ![Tablero de control montado en el tractor, con las dos antenas GNSS a los lados.](recursos/fotos/tablero.jpg)
+  <figcaption>Tablero de control montado en el tractor, con las dos antenas GNSS a los lados.</figcaption>
+</figure>
+
 ---
 
 ## Arquitectura
@@ -167,8 +173,3 @@ El sistema mueve mandos de un vehículo pesado, así que debe poder detenerse de
 - Posición segura por defecto ante falla: freno aplicado y acelerador en reposo.
 - Separación física de cables de potencia y de señal dentro del gabinete.
 
----
-
-## Fotos
-
-<!-- Agrega fotos en docs/recursos/ y enlázalas así: ![Tablero](recursos/tablero.jpg) -->

@@ -52,7 +52,17 @@ Las coordenadas se mandan desde una computadora conectada a la red Wi-Fi de la J
 5. Abre el mapa en el navegador de tu computadora, en **<http://10.42.0.1:5000>**.
 6. Envía la meta desde la página de ruta: **<http://192.168.10.1:5000/static/ruta_curva.html>**.
 
+<figure markdown="span">
+  ![Dashboard de navegación: área de trabajo delimitada en el lote de la Ibero Puebla y objetivo enviado al tractor.](recursos/fotos/uso_dashboard.jpg){ width="650" }
+  <figcaption>Dashboard de navegación: área de trabajo delimitada en el lote de la Ibero Puebla y objetivo enviado al tractor.</figcaption>
+</figure>
+
 ## Operación
+
+<figure markdown="span">
+  ![Prueba de navegación autónoma en la Ibero Puebla, con el operador montado como paro de emergencia.](recursos/fotos/uso_campo.jpg){ width="650" }
+  <figcaption>Prueba de navegación autónoma en la Ibero Puebla, con el operador montado como paro de emergencia.</figcaption>
+</figure>
 
 - ROS 2 recibe la posición del GNSS-RTK y los obstáculos del LiDAR.
 - `goto_point.py` ([ver Software](software.md)) lleva el tractor hacia cada punto con **control proporcional** y se da por llegado a menos de 0.25 m.
