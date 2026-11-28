@@ -4,7 +4,7 @@ icon: material/steering
 
 # Volante
 
-El subsistema de dirección gira el volante con un **motor a pasos NEMA 23** acoplado por una **reducción 3:1**, y mide su posición real con un **encoder magnético absoluto AS5600**. No necesita interruptores de límite: encuentra sus topes solo al encender.
+El subsistema de dirección gira el volante con un **motor a pasos NEMA 23** acoplado por una **reducción 3:1**, y mide su posición real con un **encoder magnético absoluto AS5600**. No necesita interruptores de límite: con el homing encuentra sus topes y se centra solo.
 
 
 <figure markdown="span">
@@ -39,13 +39,33 @@ El torque para girar el volante se obtuvo de una **medición real con dinamómet
 | Componente | Modelo | Función |
 |---|---|---|
 | Motor | NEMA 23 (cara de 57 mm), a pasos | Gira en incrementos fijos: contar pulsos es contar ángulo |
-| Driver | DM860H | Amplificador entre el micro y el motor. Señales: Step, Direction, Enable |
-| Encoder | AS5600 (efecto Hall, 12 bits) | Mide la orientación de un imán pegado al eje: 0–4095 por vuelta, 0.088° por cuenta |
-| Lector del encoder | ATtiny412 | Lee el AS5600 por I2C y lo envía a la Pico |
-| Controlador | Raspberry Pi Pico 1 (micro-ROS) | Calcula los pasos y se comunica con ROS 2 en la Jetson Nano |
+| Driver | DM860H (800 pasos por vuelta) | Amplificador entre el micro y el motor. Señales: Step y Direction |
+| Encoder | AS5600 (efecto Hall, 12 bits) | Mide la orientación de un imán en el eje del motor: 0–4095 por vuelta |
+| Lector del encoder | ATtiny412 | Lee el AS5600 por I2C y manda el ángulo a la Pico por UART |
+| Controlador | Raspberry Pi Pico 1 (micro-ROS) | Calcula los pasos, verifica con el encoder y se comunica con ROS 2 |
+| Red | Módulo Ethernet Wiznet por SPI | Enlace UDP con la Jetson Nano |
 | Transmisión | Engranes 20 : 60 dientes | Reducción 3:1 |
 
 El encoder es **absoluto**: al encender ya sabe su ángulo (uno incremental arranca en cero).
+
+---
+
+## Conexiones
+
+| Pico 1 (GPIO) | Conecta a | Señal |
+|---|---|---|
+| GP1 | ATtiny412 (TX) | UART0 RX a 9600 baudios: ángulo del encoder |
+| GP13 | DM860H | STEP (pulso activo en bajo, 100 µs) |
+| GP15 | DM860H | DIR (a GND o en alta impedancia) |
+| GP4 | Módulo Ethernet | SPI MISO |
+| GP7 | Módulo Ethernet | SPI MOSI |
+| GP6 | Módulo Ethernet | SPI SCK |
+| GP5 | Módulo Ethernet | SPI CS |
+
+| Red | Valor |
+|---|---|
+| IP de la Pico 1 | `192.168.10.177` |
+| Agente micro-ROS (Jetson Nano) | `192.168.10.1`, puerto UDP `8888` |
 
 ---
 
@@ -54,76 +74,103 @@ El encoder es **absoluto**: al encender ya sabe su ángulo (uno incremental arra
 ```mermaid
 flowchart LR
     AS[AS5600<br/>encoder] -->|I2C| AT[ATtiny412]
-    AT -->|UART 115200<br/>trama + checksum XOR| PICO[Raspberry Pi Pico<br/>micro-ROS]
-    PICO -->|Step / Dir / Enable| DRV[DM860H]
+    AT -->|UART 9600<br/>texto: 0–4095| PICO[Raspberry Pi Pico 1<br/>micro-ROS]
+    PICO -->|STEP / DIR| DRV[DM860H]
     DRV --> MOT[NEMA 23]
     ROS[Jetson Nano<br/>ROS 2] <-->|Ethernet UDP| PICO
 ```
 
 - **¿Por qué dos microcontroladores?** Para que la lectura del sensor nunca espere al control ni a la red. El ATtiny solo lee y envía; la Pico calcula y se comunica. También permite poner el sensor lejos de la tarjeta principal.
-- **Trama binaria con checksum XOR:** el receptor recalcula el byte de verificación y descarta el paquete si llegó dañado.
-- **Multitarea cooperativa con `millis()`:** cada tarea revisa el reloj y corre solo cuando le toca; el micro nunca se bloquea.
-- **Watchdog:** reinicia el micro si el programa se cuelga.
+- **Trama de texto validada:** el ATtiny manda cada lectura como un número de 0 a 4095 en su propia línea. La Pico descarta cualquier línea que no sea un número en ese rango (por ejemplo, avisos `Error I2C:`), en lugar de convertirla en un cero.
 - **Lógica multivuelta (`encAbs`):** el encoder regresa a 0 después de 4095. La Pico detecta ese salto y suma o resta una vuelta para tener una posición continua.
+- **Sin bloqueos:** el lazo principal revisa el encoder, los comandos de ROS y los pulsos en cada vuelta, sin esperas largas.
 
 ### Tópicos ROS 2
 
 | Tópico | Dirección | Frecuencia |
 |---|---|---|
-| `/tractor/steering/cmd` | ROS 2 → Pico (ángulo en radianes) | — |
-| `/tractor/steering/state` | Pico → ROS 2 (estado y telemetría) | 10 Hz |
+| `/tractor/steering/cmd` | ROS 2 → Pico (`ActuatorCommand`: ángulo en radianes del volante) | — |
+| `/tractor/steering/state` | Pico → ROS 2 (`ActuatorState`: posición, límite y error) | 10 Hz |
 
-A 0.83 m/s el tractor avanza 8.3 cm entre un mensaje y el siguiente, una resolución razonable a 3 km/h.
+A 0.83 m/s el tractor avanza 8.3 cm entre un mensaje y el siguiente, una resolución razonable a 3 km/h. Los campos `velocity` y `acceleration` del comando todavía no se usan.
 
 ### De radianes a pasos
 
-El DM860H está configurado a **800 pasos por vuelta del motor**. Con la reducción 3:1, una vuelta del volante son 2,400 pasos.
-
-```text
-pasos = (ángulo ÷ 2π) × 800 × 3  ≈  382 pasos por radián
-```
+El DM860H está configurado a **800 pasos por vuelta del motor** y el encoder va en el eje del motor. Con la reducción 3:1:
 
 | Dato | Valor |
 |---|---|
-| Pasos por vuelta del motor (driver) | 800 |
-| Pasos por vuelta del volante | 2,400 |
-| Resolución en el volante | 0.15° por paso |
+| Pasos por vuelta del motor | 800 |
+| Pasos por vuelta del volante | 2,400 (0.15° por paso) |
+| Cuentas del encoder por vuelta del volante | 12,288 (0.03° por cuenta) |
 | Recorrido total del volante (450°) | 3,000 pasos |
+
+```text
+cuentas = ángulo_volante × 12,288 ÷ 2π
+pasos   = cuentas × 800 ÷ 4,096
+```
+
+### Movimiento
+
+| Parámetro | Valor |
+|---|---|
+| Velocidad inicial | 100 pulsos/s |
+| Velocidad máxima | 400 pulsos/s |
+| Aceleración y frenado (rampa) | 200 pulsos/s² |
+| Tolerancia de posición | ±16 cuentas (≈ 0.47° del volante) |
+| Ajustes finales | Hasta 6, de máximo 16 pasos cada uno, a 100 pulsos/s |
+| Tiempo límite por movimiento | 90 s |
 
 ---
 
 ## Homing sin interruptores de límite
 
-Al encender, una máquina de estados de cuatro fases encuentra los topes físicos del volante y define el centro.
+El homing **se inicia a mano**: con el mecanismo montado, se envía `H` por el monitor serial de la Pico. Una máquina de estados busca los dos topes físicos del volante y lo deja centrado.
 
 ```mermaid
 stateDiagram-v2
     direction LR
-    [*] --> Gracia
-    Gracia --> Atasco1: tras unos segundos
-    Atasco1 --> Atasco2: tope izquierdo detectado
-    Atasco2 --> Centrado: tope derecho detectado
-    Centrado --> [*]: volante en 0.0 rad
+    [*] --> Espera
+    Espera --> Tope1: comando H
+    Tope1 --> Pausa1: atasco detectado
+    Pausa1 --> Tope2: 1 s
+    Tope2 --> Pausa2: atasco detectado
+    Pausa2 --> Centro: 1 s
+    Centro --> Listo: encoder confirma el centro
 ```
 
-1. **Periodo de gracia:** el motor avanza unos segundos sin buscar topes, para absorber el *backlash* (juego entre dientes).
-2. **Detección por atasco:** cada 400 ms compara el encoder. Si el motor tiene orden de moverse y el encoder avanzó menos de 50 cuentas (≈ 4.4°), llegó al tope.
-3. **Inversión y mapeo:** repite hacia el otro lado y guarda el rango total.
-4. **Centrado:** mueve el volante al punto medio y lo declara 0.0 rad.
+1. **Búsqueda del primer tope:** el motor gira a unos 100 pulsos/s. Cada 400 ms compara el encoder; si avanzó 50 cuentas o menos, llegó al tope.
+2. **Búsqueda del segundo tope:** después de una pausa de 1 s, gira hacia el otro lado y verifica con el encoder que de verdad invirtió el sentido.
+3. **Mapeo:** el punto medio entre los topes se vuelve la referencia. El límite útil es la mitad del recorrido menos 200 cuentas de margen en cada extremo.
+4. **Centrado:** lleva el volante a **0.055 rad**, el centro con las llantas derechas que usa el nodo del mapa, y espera a que el encoder lo confirme (hasta 3 correcciones).
 
 Cumple el requisito de no invasivo y se adapta a otro tractor sin reprogramar el rango.
+
+### Comandos por el monitor serial (115200 baudios)
+
+| Comando | Acción |
+|---|---|
+| `H` | Inicia el homing |
+| `P` | Detiene los pulsos; hay que repetir el homing |
+| `D` | Muestra el estado del encoder (lecturas válidas, rechazadas, errores I2C, pulsos enviados) |
 
 ---
 
 ## Protecciones
 
-1. **Muros virtuales:** límites por software al 50 % del recorrido medido en el homing, menos un margen para que el motor alcance a frenar.
-2. **Límite duro:** la orden se satura a ±0.733 rad (≈ 42°), que es el ángulo máximo de las **ruedas** delanteras (`steer_limit` en el [modelo URDF](software.md#modelo-del-tractor-urdf)), no el giro del volante.
-3. **Bandera `hardware_error`:** indicador en la telemetría que se activa si se corta el enlace UART o el bus I2C deja de responder.
+1. **Límites virtuales:** la orden se recorta al rango aprendido en el homing, con 200 cuentas de margen en cada extremo. Al llegar al límite se publica `limit_switch_hit`.
+2. **Límite de las ruedas:** en ROS 2, el modelo limita las ruedas delanteras a ±0.733 rad (≈ 42°) (`steer_limit` en el [modelo URDF](software.md#modelo-del-tractor-urdf)).
+3. **Bandera `hardware_error`:** se publica si no hay lecturas válidas del encoder o si el sistema está en falla.
 4. **Pérdida de comunicación con la Jetson:**
-    - **Antes del homing:** la Pico no arranca. No aparece en el monitor serial el mensaje de conexión exitosa y no se puede mandar ninguna orden.
-    - **Durante la operación:** la Pico detiene el motor y reporta un error.
-5. **Corrección de pasos perdidos:** el encoder AS5600 mide la posición real del eje. Si el motor pierde pasos, el firmware detecta la diferencia y la corrige, así el volante siempre llega al ángulo pedido.
+    - **Antes del homing:** la Pico se queda esperando al agente micro-ROS y no arranca. No aparece el mensaje de conexión exitosa en el serial.
+    - **Durante la operación:** si falla la atención de comandos o la publicación del estado, la Pico detiene el motor y reporta un error.
+5. **Corrección de pasos perdidos:** después de cada movimiento, la Pico espera lecturas nuevas del encoder y corrige la diferencia con pasos pequeños, así el volante llega al ángulo pedido.
+6. **Falla bloqueada:** ante cualquier problema grave, la Pico deja de mandar pulsos y la falla se queda activa hasta reiniciarla. Se activa por:
+    - más de 300 ms sin lecturas del encoder;
+    - un salto del encoder de más de 1,800 cuentas entre lecturas;
+    - desbordamiento de la UART del encoder;
+    - no encontrar un tope en 75 s o no confirmar el centro;
+    - no alcanzar la posición después de 6 ajustes.
 
 ---
 
@@ -155,7 +202,13 @@ El volante lleva su propia **PCB de actuador**, el mismo diseño que usan la pal
 
 ## Código
 
-```cpp
-// Firmware de la Pico 1 (volante)
-```
+Firmware de la **Pico 1** (versión 3.0), escrito con el núcleo Arduino-Pico y `micro_ros_arduino`.
+
+[:material-download: Descargar `pico1_volante.ino`](recursos/firmware/pico1_volante.ino){ .md-button .md-button--primary }
+
+??? example "Ver el código completo"
+
+    ```cpp
+    --8<-- "firmware/pico1_volante/pico1_volante.ino"
+    ```
 
