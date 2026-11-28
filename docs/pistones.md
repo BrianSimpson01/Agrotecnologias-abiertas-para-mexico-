@@ -68,9 +68,33 @@ flowchart LR
     P3 -.-> PAL[Palanca]
 ```
 
-!!! note "Por confirmar"
-    - El reporte no escribe p = 4 mm ni η = 0.9; son los valores que dan 4,241.2 N. Confirmarlos.
-    - Posición segura ante falla: freno aplicado y acelerador en reposo.
+!!! note "Posición segura"
+    Ante una falla, la posición segura es freno aplicado y acelerador en reposo.
+
+---
+
+## Piezas CAD
+
+Archivos de SolidWorks del actuador de pistón (piezas `.SLDPRT`, ensambles `.SLDASM` y modelos `.STEP`).
+
+[:material-download: Descargar actuador de pistón (.zip, 11.7 MB)](recursos/cad/Piezas_Piston.zip){ .md-button .md-button--primary }
+[:material-download: Ensamble completo en el tractor (.zip, 202 MB)](https://github.com/BrianSimpson01/Agrotecnologias-abiertas-para-mexico-/releases/download/cad-v1/TRACTOR_ENSAMBLE_PISTONES.zip){ .md-button }
+
+| Grupo | Archivos |
+|---|---|
+| Ensamble | `Actuador_2.SLDASM`, `tubo.SLDASM` |
+| Estructura | `BASE PISTON`, `item_64234_tubo-perfilado-d30` (`.SLDPRT` y `.step`), `union tuerca-tubo` |
+| Husillo | `barilla roscada 8 mm 2H`, `tuerca tonillo 8mm 2H`, `Delrin dual 5x24x11` |
+| Transmisión | `gear 20T`, `gear 22T`, `gear 24T` (`.STEP`) |
+| Rodamientos y sujeción | `Rodamiento 8x19x6`, `Rodamiento 8x22x7 axial`, `Abrazadera 8x19x15` |
+| Motor y sensores | `nema 27`, `AS5600`, `endstop`, `tapa endstop`, `tapa endstop_2` |
+| Electrónica | `fan 50x50x11`, conector `GX16-4P.STEP` |
+| Referencia | `diagrama piston final` |
+
+El **ensamble completo** (`TRACTOR_ENSAMBLE_PISTONES.SLDASM`) monta los pistones sobre el piso del tractor e incluye el **escaneo 3D del tractor** (`tractor final ESCANEADO`, `TRACTOR_PISO`) y los perfiles de la base.
+
+!!! tip "Cómo abrirlos"
+    Descomprime el `.zip` y abre el `.SLDASM` en SolidWorks, con todas las piezas en la misma carpeta.
 
 ---
 
