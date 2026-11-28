@@ -115,18 +115,3 @@ El **ensamble completo** (`TRACTOR_ENSAMBLE_PISTONES.SLDASM`) monta los pistones
 
 Cada pistón lleva su propia **PCB de actuador**, la misma placa que usan el volante y la palanca. Descargas y detalles en [Tablero → PCB de actuador](tablero.md#pcb-de-actuador).
 
----
-
-## Conexiones
-
-| Pico (GPIO) | Conecta a | Señal |
-|---|---|---|
-| | | |
-
-## Código
-
-```cpp
-// Firmware de la Pico 2 (freno y embrague)
-// El acelerador va en el firmware de la Pico 3, junto con la palanca
-```
-
