@@ -33,6 +33,7 @@ Kit modular que le agrega manejo autónomo a un tractor que ya existe (Kubota B2
 │   └── recursos/  CAD (SolidWorks), PCB (Altium) y workspace ROS 2 para descargar
 ├── ros2_ws/       Workspace de ROS 2 (kubota_description, tractor_interfaces)
 ├── firmware/      Firmware de las Raspberry Pi Pico y del ATtiny412
+├── jetson/        Navegación en la Jetson Nano (ROS 2 Iron, V7.3)
 └── mkdocs.yml     Configuración del sitio
 ```
 

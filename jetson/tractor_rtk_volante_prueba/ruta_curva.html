@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="es"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Revisión de ruta curva — Tractor</title>
+<style>
+body{font:16px system-ui;margin:24px;color:#163447;background:#f0f5f6}main{max-width:1000px;margin:auto}
+svg{width:100%;height:65vh;background:white;border:1px solid #bcced2;border-radius:12px}
+button,input{font:inherit;padding:8px}input{width:70%}.note{background:#fff3d6;padding:12px;border-radius:8px}
+</style><main>
+<h1>Revisión de ruta curva</h1>
+<p class="note">Instantánea de la última ruta calculada. No muestra la posición actual ni confirma que navegación siga activa.
+Este visor no envía órdenes. El modelo de giro es provisional; revisa terreno, obstáculos y margen físico.</p>
+<button id="load">Actualizar instantánea</button><p id="status">Leyendo ruta…</p>
+<svg id="map" role="img" aria-label="Ruta prevista dentro del terreno"></svg>
+<p>Recorrer la ruta prevista: <input id="position" aria-label="Posición simulada sobre la ruta" type="range" min="0" max="1" value="0"></p>
+<p>Turquesa: terreno. Azul: ruta. Naranja: envolvente del tractor. Discontinuo: envolvente más margen y reserva lateral.
+Flecha: rumbo previsto. Ejes este/norte en metros; norte hacia arriba.</p>
+</main><script>
+const svg=document.getElementById('map'),slider=document.getElementById('position'),status=document.getElementById('status');
+let data=null;
+const ns='http://www.w3.org/2000/svg';
+function el(tag,attrs){const n=document.createElementNS(ns,tag);for(const[k,v]of Object.entries(attrs))n.setAttribute(k,v);svg.append(n);return n;}
+function draw(){if(!data)return;svg.replaceChildren();const f=data.fence_xy,p=data.poses_xy_yaw;
+ const xs=f.map(q=>q[0]),ys=f.map(q=>q[1]);const minX=Math.min(...xs)-5,maxX=Math.max(...xs)+5,minY=Math.min(...ys)-5,maxY=Math.max(...ys)+5;
+ svg.setAttribute('viewBox',`${minX} ${-maxY} ${maxX-minX} ${maxY-minY}`);
+ el('polygon',{points:f.map(q=>`${q[0]},${-q[1]}`).join(' '),fill:'#c7eeee',stroke:'#159ba3','stroke-width':.2});
+ el('polyline',{points:p.map(q=>`${q[0]},${-q[1]}`).join(' '),fill:'none',stroke:'#175db0','stroke-width':.35});
+ for(const [q,c]of [[p[0],'#12834d'],[p[p.length-1],'#b52743']])el('circle',{cx:q[0],cy:-q[1],r:.6,fill:c});
+ const q=p[Number(slider.value)],r=data.vehicle_radius_m;
+ el('circle',{cx:q[0],cy:-q[1],r:r+data.margin_m+data.tracking_reserve_m,fill:'none',stroke:'#c37b12','stroke-width':.15,'stroke-dasharray':'.5 .3'});
+ el('circle',{cx:q[0],cy:-q[1],r,fill:'#f7b64855',stroke:'#c37b12','stroke-width':.2});
+ el('line',{x1:q[0],y1:-q[1],x2:q[0]+2*Math.cos(q[2]),y2:-q[1]-2*Math.sin(q[2]),stroke:'#773d0c','stroke-width':.3});
+}
+async function load(){try{const response=await fetch('ruta_curva.json?t='+Date.now(),{cache:'no-store'});if(!response.ok)throw Error('Aún no hay ruta guardada');
+ data=await response.json();slider.max=data.poses_xy_yaw.length-1;slider.value=0;
+ const direct=data.search_info?.direct_distance_m;
+ status.textContent=`${data.actuate?'Calculada en modo de actuación':'Calculada SIN ACCIONAR'} · ${data.type} · ${data.length_m.toFixed(2)} m · radio de diseño ${data.planning_radius_m.toFixed(1)} m · envolvente ${data.vehicle_radius_m.toFixed(1)} m${Number.isFinite(direct)?` · distancia directa ${direct.toFixed(2)} m`:''} · mejor alternativa comparada; óptimo global no garantizado`;
+ draw();}catch(error){status.textContent=error.message;}}
+document.getElementById('load').onclick=load;slider.oninput=draw;load();
+</script></html>

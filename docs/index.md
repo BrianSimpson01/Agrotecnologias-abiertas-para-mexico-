@@ -73,7 +73,7 @@ Un sistema **modular**: cada subsistema se desarrolla, prueba y cambia sin tocar
 
     ---
 
-    Modelo URDF del Kubota B2401, simulación en Gazebo y nodo `goto_point.py`.
+    Navegación con rutas curvas en la Jetson (ROS 2 Iron), geocerca de la Ibero y simulación en Gazebo.
 
     [:octicons-arrow-right-24: Software](software.md)
 
@@ -134,7 +134,7 @@ flowchart LR
 | Volante | Pico 1 + ATtiny412 | NEMA 23, reducción 3:1, encoder AS5600 | [Volante](volante.md) |
 | Freno y embrague | Pico 2 + 2 ATtiny412 | 2 pistones (husillos), encoders AS5600 | [Pistones](pistones.md) |
 | Palanca y acelerador | Pico 3 + 2 ATtiny412 | Mecanismo articulado + pistón del acelerador, encoders AS5600 | [Palanca](palanca.md) · [Pistones](pistones.md) |
-| Software | Jetson Nano: ROS 2 + Gazebo | Modelo URDF y nodo `goto_point.py` | [Software](software.md) |
+| Software | Jetson Nano: ROS 2 Iron | Navegación V7.3 (rutas Dubins, seguimiento del volante) y simulación en Gazebo | [Software](software.md) |
 
 ## Estado del proyecto
 

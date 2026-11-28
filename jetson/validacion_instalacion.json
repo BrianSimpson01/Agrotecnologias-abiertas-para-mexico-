@@ -1,0 +1,7 @@
+{
+  "active_navigation_guard": "passed",
+  "install_and_verify": "passed",
+  "previous_records_preserved": "passed",
+  "core_and_planner_unchanged": "passed",
+  "restore_exact_previous_node_and_records": "passed"
+}

@@ -1,0 +1,74 @@
+{
+  "warning": "SIMULACION con planta ideal e hipótesis, no son datos del tractor ni una predicción de precisión garantizada.",
+  "source_start": [
+    -20.9315242646991,
+    14.139067859753892,
+    -2.633518581687984
+  ],
+  "source_goal": [
+    -33.80711393190223,
+    -6.069943146631511
+  ],
+  "results": [
+    {
+      "heading_bias_deg": 0,
+      "lookahead_m": 3,
+      "arrived": true,
+      "stop": "META ALCANZADA: este nodo NO frena el tractor | envía una meta nueva para continuar",
+      "n": 239,
+      "max_cross_cm": 25.097348477148813,
+      "p95_cm": 24.06920784916364,
+      "rmse_cm": 9.72377224105957
+    },
+    {
+      "heading_bias_deg": 0,
+      "lookahead_m": 2,
+      "arrived": true,
+      "stop": "META ALCANZADA: este nodo NO frena el tractor | envía una meta nueva para continuar",
+      "n": 238,
+      "max_cross_cm": 11.56889881175819,
+      "p95_cm": 10.480285701923638,
+      "rmse_cm": 3.6518441387495617
+    },
+    {
+      "heading_bias_deg": 0,
+      "lookahead_m": 1.5,
+      "arrived": true,
+      "stop": "META ALCANZADA: este nodo NO frena el tractor | envía una meta nueva para continuar",
+      "n": 238,
+      "max_cross_cm": 6.4039567705009794,
+      "p95_cm": 5.275121883269968,
+      "rmse_cm": 1.7440297511816156
+    },
+    {
+      "heading_bias_deg": 3,
+      "lookahead_m": 3,
+      "arrived": true,
+      "stop": "META ALCANZADA: este nodo NO frena el tractor | envía una meta nueva para continuar",
+      "n": 240,
+      "max_cross_cm": 39.34346618306825,
+      "p95_cm": 38.327546380086126,
+      "rmse_cm": 21.469929937756675
+    },
+    {
+      "heading_bias_deg": 3,
+      "lookahead_m": 2,
+      "arrived": true,
+      "stop": "META ALCANZADA: este nodo NO frena el tractor | envía una meta nueva para continuar",
+      "n": 238,
+      "max_cross_cm": 21.90742265288431,
+      "p95_cm": 20.845065264601104,
+      "rmse_cm": 12.187298947288406
+    },
+    {
+      "heading_bias_deg": 3,
+      "lookahead_m": 1.5,
+      "arrived": true,
+      "stop": "META ALCANZADA: este nodo NO frena el tractor | envía una meta nueva para continuar",
+      "n": 238,
+      "max_cross_cm": 14.549343919647995,
+      "p95_cm": 13.389378875835122,
+      "rmse_cm": 8.514654624139585
+    }
+  ]
+}

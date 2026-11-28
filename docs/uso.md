@@ -31,8 +31,8 @@ Enciende primero lo que piensa y al final lo que mueve.
 2. Verifica que la Jetson Nano y las tres Pico encendieron (sus luces indicadoras).
 3. Confirma que los tres mecanismos están en su posición de descanso.
 4. Activa la energía de los motores (24 V).
-5. Espera el **homing** del volante: busca sus dos topes y se centra en 0.0 rad. No toques el volante mientras tanto.
-6. Inicia el programa de manejo y envía las coordenadas (ver abajo).
+5. Con el agente micro-ROS funcionando, haz el **homing** del volante: en el monitor serial de la Pico 1 (115200 baudios) envía `H`. Busca sus dos topes y se centra. No toques el volante mientras tanto y **anota el límite aprendido** que muestra.
+6. Arranca la navegación y envía la meta (ver abajo).
 
 ## Envío de coordenadas
 
@@ -57,6 +57,59 @@ Las coordenadas se mandan desde una computadora conectada a la red Wi-Fi de la J
   <figcaption>Dashboard de navegación: área de trabajo delimitada en el lote de la Ibero Puebla y objetivo enviado al tractor.</figcaption>
 </figure>
 
+## Arranque de la navegación
+
+Todo corre en contenedores Docker de la Jetson. Desde la computadora se entra por SSH con `ssh podadora@192.168.10.1`, en tres terminales.
+
+=== "A · Agente micro-ROS"
+
+    ```bash
+    sudo docker run -it --rm --name tractor-agent --network host -e ROS_DOMAIN_ID=0 \
+      microros/micro-ros-agent:iron udp4 --port 8888 -v6
+    ```
+
+    Si ya existe: `sudo docker start -ai tractor-agent`. Después de esto se hace el homing (`H`).
+
+=== "B · RTK y mapa"
+
+    ```bash
+    sudo docker run -it --rm --name tractor-rtk --network host \
+      --device "/dev/serial/by-id/usb-Silicon_Labs_CP2102_USB_to_UART_Bridge_Controller_0001-if00-port0:/dev/ttyUSB0" \
+      --device "/dev/serial/by-id/usb-1a86_USB_Serial-if00-port0:/dev/ttyUSB1" \
+      -e ROS_DOMAIN_ID=0 -v "$HOME/ros2_ws:/ws" -w /ws \
+      tractor-rtk:iron bash -c "source /opt/ros/iron/setup.bash && source /ws/install/local_setup.bash && ros2 launch tractor_rtk_bridge rtk.launch.py config:=/ws/src/tractor_rtk_bridge/config/tractor_rtk.yaml"
+    ```
+
+    El CP2102 es el radio y el 1a86 es el UM982. Si ya existe: `sudo docker start -ai tractor-rtk`.
+
+=== "C · Navegación"
+
+    ```bash
+    read -r -p "Limite permitido del homing de hoy, en radianes: " LIMITE_HOME
+    sudo docker exec -it -e ROS_DOMAIN_ID=0 -e TRACTOR_LIMITE_HOME="$LIMITE_HOME" tractor-rtk bash -c '
+      python3 /ws/tractor_rtk_volante_prueba/verificar_version.py &&
+      source /opt/ros/iron/setup.bash && source /ws/install/local_setup.bash &&
+      python3 /ws/tractor_rtk_volante_prueba/rtk_volante_prueba.py --ros-args \
+        -p actuate:=true -p supervised_motion:=true -p map_mode:=true \
+        -p use_learned_range:=true -p curved_mode:=true \
+        -p center_rad:=-0.2 -p positive_shaft_is_right:=false \
+        -p learned_limit_rad:="$TRACTOR_LIMITE_HOME" -p max_shaft_rate:=0.50 \
+        -p planning_radius_m:=3.5 -p planning_budget_s:=8.0 \
+        -p vehicle_radius_m:=3.0 -p lookahead_m:=2.0 -p record_csv:=true
+    '
+    ```
+
+    Para **previsualizar sin mover el volante**, usa `actuate:=false`.
+
+**Antes de mover el tractor**, comprueba:
+
+- [ ] `limit_switch_hit=false` y `hardware_error=false` en `/tractor/steering/state`.
+- [ ] Calidad GGA = 4 (RTK fijo) y odometría reciente en `/rtk/odom`.
+- [ ] Homing confirmado y nadie más publicando en `/tractor/steering/cmd`.
+- [ ] La velocidad estimada por GPS aparece cerca de cero.
+
+Luego selecciona la meta **con el tractor detenido**, revisa la ruta calculada y espera **DIRECCIÓN PREPARADA**.
+
 ## Operación
 
 <figure markdown="span">
@@ -64,10 +117,11 @@ Las coordenadas se mandan desde una computadora conectada a la red Wi-Fi de la J
   <figcaption>Prueba de navegación autónoma en la Ibero Puebla, con el operador montado como paro de emergencia.</figcaption>
 </figure>
 
-- ROS 2 recibe la posición del GNSS-RTK y los obstáculos del LiDAR.
-- `goto_point.py` ([ver Software](software.md)) lleva el tractor hacia cada punto con **control proporcional** y se da por llegado a menos de 0.25 m.
-- Las órdenes se saturan a 0.7 rad/s de velocidad angular y 1.2 m/s de velocidad lineal; el tractor alcanza como máximo 0.83 m/s.
-- El modelo usa la geometría del tractor: distancia entre ejes 1.56 m; ancho de vía 0.85 m atrás y 0.73 m adelante.
+- La navegación ([ver Software](software.md#navegacion-en-la-jetson-v73)) **solo mueve el volante**: sigue una ruta curva dentro del terreno de la Ibero.
+- El conductor maneja embrague, palanca, acelerador y freno, a unos **0.10–0.15 m/s** medidos por GPS, con el acelerador bajo.
+- Ante **ALTO MANUAL** (velocidad mayor que 0.30 m/s, desviación lateral mayor que 0.50 m, etc.) o **META ALCANZADA**, el conductor frena. El programa no frena ni reanuda solo.
+- Si aparece un **bloqueo** (sin RTK fijo, estado de la Pico atrasado o `hardware_error`), el volante se queda donde está. No reenvíes metas para taparlo: revisa `diagnostico_ultimo_bloqueo.json`.
+- Al terminar, detén el tractor, cierra la navegación con ++ctrl+c++ y analiza el recorrido con `analizar_csv.py --latest`.
 
 ## Apagado
 

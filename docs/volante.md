@@ -142,7 +142,7 @@ stateDiagram-v2
 1. **Búsqueda del primer tope:** el motor gira a unos 100 pulsos/s. Cada 400 ms compara el encoder; si avanzó 50 cuentas o menos, llegó al tope.
 2. **Búsqueda del segundo tope:** después de una pausa de 1 s, gira hacia el otro lado y verifica con el encoder que de verdad invirtió el sentido.
 3. **Mapeo:** el punto medio entre los topes se vuelve la referencia. El límite útil es la mitad del recorrido menos 200 cuentas de margen en cada extremo.
-4. **Centrado:** lleva el volante a **0.055 rad**, el centro con las llantas derechas que usa el nodo del mapa, y espera a que el encoder lo confirme (hasta 3 correcciones).
+4. **Centrado:** lleva el volante a **0.055 rad** y espera a que el encoder lo confirme (hasta 3 correcciones). La navegación de la Jetson usa como centro real **−0.2 rad**, medido con las llantas derechas; un valor menor gira a la derecha.
 
 Cumple el requisito de no invasivo y se adapta a otro tractor sin reprogramar el rango.
 
