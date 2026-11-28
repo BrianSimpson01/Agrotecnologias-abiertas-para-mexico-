@@ -202,6 +202,8 @@ El volante lleva su propia **PCB de actuador**, el mismo diseño que usan la pal
 
 ## Código
 
+### Pico 1: control del volante
+
 Firmware de la **Pico 1** (versión 3.0), escrito con el núcleo Arduino-Pico y `micro_ros_arduino`.
 
 [:material-download: Descargar `pico1_volante.ino`](recursos/firmware/pico1_volante.ino){ .md-button .md-button--primary }
@@ -212,3 +214,23 @@ Firmware de la **Pico 1** (versión 3.0), escrito con el núcleo Arduino-Pico y 
     --8<-- "firmware/pico1_volante/pico1_volante.ino"
     ```
 
+
+### ATtiny412: lectura del encoder
+
+El ATtiny412 lee el AS5600 y manda el ángulo a la Pico.
+
+| Parámetro | Valor |
+|---|---|
+| Bus I2C | 100 kHz, dirección del AS5600 `0x36` |
+| Registro leído | `0x0C` (RAW ANGLE, 12 bits) |
+| Salida | UART a 9600 baudios, un número de 0 a 4095 por línea |
+| Frecuencia | Una lectura cada ~10 ms |
+| Errores | Manda `Error I2C: n` o `Bytes recibidos: n`; la Pico los descarta y los cuenta |
+
+[:material-download: Descargar `attiny412_encoder.ino`](recursos/firmware/attiny412_encoder.ino){ .md-button .md-button--primary }
+
+??? example "Ver el código completo"
+
+    ```cpp
+    --8<-- "firmware/attiny412_encoder/attiny412_encoder.ino"
+    ```
