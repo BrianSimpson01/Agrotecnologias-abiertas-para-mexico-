@@ -6,8 +6,8 @@ icon: material/book-open-variant
 
 Cómo revisar, encender, operar y apagar el kit con seguridad.
 
-!!! danger "Regla de oro"
-    Ante cualquier movimiento raro, **primero corta la energía** y después averigua qué pasó. Nunca metas las manos en el tablero ni cerca de un mecanismo mientras tenga energía.
+!!! danger "Paro de emergencia"
+    El paro de emergencia es **la persona que va montada en el tractor**. Durante toda la operación autónoma debe ir sentada, lista para meter los pies o las manos en los mandos, detener la máquina y **apagar el tractor**. Ante cualquier movimiento raro, primero detén el tractor y después averigua qué pasó.
 
 ---
 
@@ -15,11 +15,10 @@ Cómo revisar, encender, operar y apagar el kit con seguridad.
 
 Revisa esto cada vez, con el tablero apagado y el motor del tractor apagado:
 
-- [ ] Nadie está sentado en el tractor ni cerca de los pedales, el volante o la palanca.
+- [ ] Hay una persona asignada para ir montada en el tractor como paro de emergencia, y sabe cómo detenerlo y apagarlo.
 - [ ] El tractor está en un lugar plano y despejado, con el freno de mano puesto.
 - [ ] Los tres mecanismos están bien sujetos a su base y a los mandos.
 - [ ] Ningún cable está suelto, pelado o atorado en una parte que se mueve.
-- [ ] Sabes dónde está el paro de emergencia para apagar todo de golpe.
 - [ ] Las antenas están firmes y su cable bien conectado.
 
 ---
@@ -33,7 +32,24 @@ Enciende primero lo que piensa y al final lo que mueve.
 3. Confirma que los tres mecanismos están en su posición de descanso.
 4. Activa la energía de los motores (24 V).
 5. Espera el **homing** del volante: busca sus dos topes y se centra en 0.0 rad. No toques el volante mientras tanto.
-6. Inicia el programa de manejo.
+6. Inicia el programa de manejo y envía las coordenadas (ver abajo).
+
+## Envío de coordenadas
+
+Las coordenadas se mandan desde una computadora conectada a la red Wi-Fi de la Jetson.
+
+1. Enciende la Jetson.
+2. Conecta tu computadora a su Wi-Fi:
+    - **Red:** `Tractor-Jetson`
+    - **Contraseña:** la tiene el equipo.
+3. Abre una terminal en la Jetson.
+4. Arranca el servidor del mapa:
+    ```bash
+    cd ~/mapa_tractor
+    source .venv/bin/activate
+    python servidor.py
+    ```
+5. Abre el mapa en el navegador de tu computadora y envía los puntos de la ruta.
 
 ## Operación
 
@@ -51,8 +67,6 @@ Al revés que el encendido.
 3. Corta la energía de los motores.
 4. Desconecta el tablero de la batería del tractor.
 
-!!! note "Por confirmar"
-    Ubicación exacta de cada interruptor y comando para iniciar el programa de manejo.
 
 ---
 
@@ -60,7 +74,7 @@ Al revés que el encendido.
 
 | Qué notas | Qué hacer |
 |---|---|
-| Un mecanismo se mueve solo o no se detiene | Apaga todo con el paro de emergencia y aléjate de los mandos |
+| Un mecanismo se mueve solo o no se detiene | La persona montada toma los mandos, detiene la máquina y apaga el tractor |
 | Olor a quemado, humo o un cable caliente | Corta la alimentación principal y no vuelvas a encender hasta revisar |
 | Un mecanismo no se mueve | Apaga y revisa que sus cables de potencia y de información estén bien conectados |
 | El tractor no sigue el camino | Detén el programa y revisa las antenas, el USB del UM982 y el USB del radio en la Jetson |
