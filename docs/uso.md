@@ -96,6 +96,8 @@ Al revés que el encendido.
 
 ## Pruebas de campo
 
+Los resultados de las primeras pruebas están en [Resultados](resultados.md).
+
 Es la única etapa pendiente. Sirve para medir el **error de seguimiento de ruta**: qué tanto se separa el tractor de la línea que debía recorrer.
 
 1. Planear una ruta de prueba.

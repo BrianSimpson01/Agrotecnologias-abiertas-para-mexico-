@@ -17,6 +17,7 @@ nav:
       - Palanca: palanca.md
       - Pistones: pistones.md
   - Software: software.md
+  - Resultados: resultados.md
   - Uso: uso.md
 
 theme:

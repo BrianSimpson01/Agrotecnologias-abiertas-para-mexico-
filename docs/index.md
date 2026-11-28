@@ -77,6 +77,14 @@ Un sistema **modular**: cada subsistema se desarrolla, prueba y cambia sin tocar
 
     [:octicons-arrow-right-24: Software](software.md)
 
+-   :material-chart-line:{ .lg .middle } **Resultados**
+
+    ---
+
+    Error lateral P95 de 10.75 cm, RMSE de 6.54 cm y error angular de 0.81°.
+
+    [:octicons-arrow-right-24: Resultados](resultados.md)
+
 -   :material-book-open-variant:{ .lg .middle } **Uso**
 
     ---
@@ -137,7 +145,7 @@ flowchart LR
 - [x] Control de trayectoria en ROS 2
 - [ ] Pruebas de campo con el satélite (medir el error de seguimiento de ruta)
 
-Lo que queda es la prueba, no construcción. Ver [Uso](uso.md#pruebas-de-campo).
+El prototipo ya se probó en el campus: ver [Resultados](resultados.md). Lo siguiente son pruebas en condiciones reales de trabajo.
 
 ## Equipo
 
